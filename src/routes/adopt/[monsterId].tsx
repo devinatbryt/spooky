@@ -29,8 +29,6 @@ export default function AdoptPage() {
     return isTagged(error, 'InvalidApplication') && error.field === field ? error.message : undefined;
   };
 
-
-
   const adopt = adoptMonster.onSettled((submission) => {
     const error = submission.error;
     if (error && !isTagged(error, "InvalidApplication")) {
@@ -80,7 +78,7 @@ export default function AdoptPage() {
     <main class="mx-auto max-w-3xl p-6 pb-40">
       <Title>Adopt · Monster Adoption Agency</Title>
       <section class="p-10">
-        <form action={adopt} method="post" class="group space-y-5 rounded-xl border border-line bg-surface-2 p-6">
+        <form action={adopt} method="post" enctype="multipart/form-data" class="group space-y-5 rounded-xl border border-line bg-surface-2 p-6">
           <input name="monster_id" value={params.monsterId} type="hidden" />
           <TextField required name="name" class="flex flex-col gap-1.5">
             <TextField.Label class="text-sm font-medium">Your name</TextField.Label>
