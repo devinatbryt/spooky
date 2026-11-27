@@ -10,11 +10,12 @@
 //
 // This is the ONLY file outside src/catalog and src/routes/monsters that the
 // Catalog pair edits, and only the Catalog pair edits it.
-import { Layer, Context, Effect, Schema, SchemaIssue } from 'effect';
+import { Layer, Context, Effect, Schema, SchemaIssue, Ref } from 'effect';
 import { MonsterRepo } from '../server/monster-repo';
 import type { Monster } from '../shared/monster';
 import { MonsterNotFound } from '../shared/errors';
 import { Species } from '../shared/monster';
+import { Chaos } from '../server/chaos';
 
 // { monsters: [], total: 12, pages: 2}
 
@@ -39,22 +40,20 @@ const Search = Schema.Struct({
   status: Schema.Literals(['all', 'available', 'adopted']).pipe(Schema.withDecodingDefaultKey(Effect.succeed('all'))),
   page: Schema.Number.pipe(Schema.withDecodingDefaultKey(Effect.succeed(1)))
 })
+
+const searchIssues = SchemaIssue.makeFormatterStandardSchemaV1()
 export class MonsterCatalog extends Context.Service<MonsterCatalog, {
   search: (str: unknown) => Effect.Effect<CatalogSearchResult, InvalidSearch>;
   detail: (id: string) => Effect.Effect<Monster, MonsterNotFound>
-}>()('spooky/MonsterCatalog') {}
-
-const searchIssues = SchemaIssue.makeFormatterStandardSchemaV1()
-
-export const CatalogLayer = Layer.effect(
+}>()('spooky/MonsterCatalog') {
+  static readonly layer = Layer.effect(
     MonsterCatalog,
     Effect.gen(function*(){
         const monsters = yield* MonsterRepo;
-        const allMonsters = yield* monsters.list;
 
         return MonsterCatalog.of({
-            search: (str) => Effect.gen(function*(){
-                const decodedSearch = yield* Schema.decodeUnknownEffect(Search)(str).pipe(
+            search: (input) => Effect.gen(function*(){
+                const decodedSearch = yield* Schema.decodeUnknownEffect(Search)(input).pipe(
                   Effect.mapError((err) => {
                     const [first] = searchIssues(err.issue).issues;
                     const field = first?.path?.[0]
@@ -66,12 +65,14 @@ export const CatalogLayer = Layer.effect(
                 )
                 
                 const {name, species, status, page} = decodedSearch; 
+                const allMonsters = yield* monsters.list;
 
-                const filteredMonsters = allMonsters.filter((monster) => {
+                const filteredMonsters = allMonsters.filter((monster) => (
                   monster.name.toLowerCase().includes(name?.toLowerCase() ?? '') &&
                   (species ? monster.species === species : true) &&
                   status === 'all' ? true : monster.status === status
-                })
+                ))
+
 
                 const pageSize = 8;
                 const total = filteredMonsters.length;
@@ -79,7 +80,7 @@ export const CatalogLayer = Layer.effect(
                 const pages = Math.ceil(total / pageSize) 
 
                 return {
-                    monsters: filteredMonsters,
+                    monsters:filteredMonsters,
                     total,
                     pages,
                 }
@@ -92,6 +93,9 @@ export const CatalogLayer = Layer.effect(
             })
         })
     })
+  )
+}
 
-);
+
+export const CatalogLayer = MonsterCatalog.layer
 

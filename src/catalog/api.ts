@@ -5,11 +5,19 @@ import { formAction, query } from '@solidjs/router';
 import { MonsterCatalog } from './layer';
 import { runServer } from '../server/runtime';
 
+type SearchInput = {
+  name?: string;
+  species?: string;
+  status?: 'all' | 'available' | 'adopted';
+  page?: number;
+}
+
+
 /** A read: cached per key by the router, revalidated after writes. */
 // take in url search params and pass to service
-export const getMonsters = query(async (searchParams: string) => {
+export const getMonsters = query(async (searchParams?: SearchInput) => {
   'use server';
-  return runServer(MonsterCatalog.use((monsters) => monsters.search(searchParams)));
+  return runServer(MonsterCatalog.use((monsters) => monsters.search(searchParams || {})));
 }, 'monsters');
 
 /**
