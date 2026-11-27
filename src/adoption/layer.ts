@@ -9,9 +9,9 @@
 // you by the runtime — you do not provide it here.
 //
 // Only the Adoption Desk pair edits this file.
-import { Layer, Context, Effect, Schema, SchemaIssue, SchemaTransformation } from 'effect';
+import { Layer, Context, Effect, Schema, SchemaIssue, SchemaTransformation, Semaphore } from 'effect';
 import { MonsterRepo } from '../server/monster-repo';
-import { BackgroundCheck, BackgroundCheckFlaked } from '../server/background-check';
+import { BackgroundCheck, BackgroundCheckFlaked, BackgroundCheckUnavailable } from '../server/background-check';
 import { Housing, type Monster } from '../shared/monster';
 import { ChaosRejected, MonsterNotFound } from '../shared/errors';
 
@@ -72,14 +72,16 @@ export class ApplicationRejected extends Schema.TaggedError<ApplicationRejected>
     }
 }
 
-export const AdoptionLayer = Layer.mergeAll(MonsterRepo.layer, BackgroundCheck.testLayer);
+export const AdoptionLayer = Layer.mergeAll(MonsterRepo.layer, BackgroundCheck.layer);
 
 const formatIssues = SchemaIssue.makeFormatterStandardSchemaV1()
+
+
 
 export class AdoptionDesk extends Context.Service<
     AdoptionDesk,
     {
-        apply: (formData: FormData) => Effect.Effect<Monster, InvalidApplication | ApplicationRejected | MonsterNotFound | ChaosRejected | BackgroundCheckFlaked>
+        apply: (formData: FormData) => Effect.Effect<Monster, InvalidApplication | AlreadyAdopted | ApplicationRejected | MonsterNotFound | ChaosRejected | BackgroundCheckFlaked | BackgroundCheckUnavailable>
     }
 >()('spooky/adoption/AdoptionDesk') {
     static readonly layer = Layer.effect(
@@ -87,11 +89,11 @@ export class AdoptionDesk extends Context.Service<
         Effect.gen(function* () {
             const monsterRepo = yield* MonsterRepo
             const backgroundCheck = yield* BackgroundCheck
+            const mutex = yield* Semaphore.make(1)
             return AdoptionDesk.of({
                 apply: (formData) => Effect.gen(function* () {
                     const input = yield* Schema.decodeEffect(ApplyRequest)(formData).pipe(
                         Effect.mapError((e) => {
-                            console.log(e)
                             const [first] = formatIssues(e.issue).issues
                             const field = first?.path?.[0]
                             return new InvalidApplication({
@@ -110,6 +112,12 @@ export class AdoptionDesk extends Context.Service<
                     }
 
                     const monster = yield* monsterRepo.get(input.monster_id);
+
+                    if (monster.status === 'adopted' && monster.adoptedBy !== null) {
+                        return yield* new AlreadyAdopted({
+                            adoptedBy: monster.adoptedBy
+                        })
+                    }
 
                     if (monster.species === 'vampire' && ['house-with-yard', 'apartment'].includes(input.housing)) {
                         return yield* new ApplicationRejected({
@@ -140,12 +148,25 @@ export class AdoptionDesk extends Context.Service<
                         })
                     }
 
-                    const saved_monster = yield* monsterRepo.save({
-                        ...monster,
-                        status: 'adopted',
-                        adoptedBy: input.name,
-                        adoptedAt: Date.now()
-                    })
+                    const task = Effect.gen(
+                        function* () {
+                            const monster = yield* monsterRepo.get(input.monster_id);
+
+                            if (monster.status === 'adopted' && monster.adoptedBy !== null) {
+                                return yield* new AlreadyAdopted({
+                                    adoptedBy: monster.adoptedBy
+                                })
+                            }
+                            return yield* monsterRepo.save({
+                                ...monster,
+                                status: 'adopted',
+                                adoptedBy: input.name,
+                                adoptedAt: Date.now()
+                            })
+                        }
+                    )
+
+                    const saved_monster = yield* mutex.withPermits(1)(task)
 
                     return saved_monster
                 })

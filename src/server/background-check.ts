@@ -15,7 +15,7 @@
 // for the pattern.
 import 'server-only';
 
-import { Context, Duration, Effect, Layer, Random, Schema } from 'effect';
+import { Context, Duration, Effect, Layer, Random, Schema, Data, Schedule } from 'effect';
 
 export class BackgroundCheckFlaked extends Schema.TaggedError<BackgroundCheckFlaked>()(
   'BackgroundCheckFlaked',
@@ -23,6 +23,12 @@ export class BackgroundCheckFlaked extends Schema.TaggedError<BackgroundCheckFla
 ) {
   override get message() {
     return 'The background check service hiccuped. Try again.';
+  }
+}
+
+export class BackgroundCheckUnavailable extends Data.TaggedError("BackgroundCheckUnavailable") {
+  override get message() {
+    return 'The background check service is unavailable. Try again.';
   }
 }
 
@@ -40,7 +46,7 @@ export class BackgroundCheck extends Context.Service<
   {
     readonly run: (
       applicantName: string,
-    ) => Effect.Effect<BackgroundCheckReport, BackgroundCheckFlaked>;
+    ) => Effect.Effect<BackgroundCheckReport, BackgroundCheckFlaked | BackgroundCheckUnavailable>;
   }
 >()('spooky/BackgroundCheck') {
   static readonly testLayer = Layer.succeed(
@@ -69,9 +75,22 @@ export class BackgroundCheck extends Context.Service<
           const lower = applicantName.toLowerCase();
           const hunter = MONSTER_HUNTERS.find((name) => lower.includes(name));
           return hunter
-            ? { applicantName, verdict: 'flagged', note: 'Known monster hunter.' }
-            : { applicantName, verdict: 'clear', note: 'Nothing on file.' };
-        }),
+            ? { applicantName, verdict: 'flagged', note: 'Known monster hunter.' } satisfies BackgroundCheckReport
+            : { applicantName, verdict: 'clear', note: 'Nothing on file.' } satisfies BackgroundCheckReport;
+        }).pipe(
+          Effect.timeout(Duration.seconds(3)),
+          Effect.retry(
+            Schedule.exponential("100 millis").pipe(
+              Schedule.upTo({ times: 3 })
+            )
+          ),
+          Effect.mapError((e) => {
+            if (e._tag === 'TimeoutError') {
+              return new BackgroundCheckUnavailable()
+            }
+            return e
+          })
+        ),
     }),
   );
 }
