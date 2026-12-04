@@ -6,10 +6,10 @@ import { MonsterCatalog } from './layer';
 import { runServer } from '../server/runtime';
 
 type SearchInput = {
-  name?: string;
-  species?: string;
-  status?: 'all' | 'available' | 'adopted';
-  page?: number;
+  name?: string | string[];
+  species?: string | string[];
+  status?: string | string[]; 
+  page?: string | string[];
 }
 
 

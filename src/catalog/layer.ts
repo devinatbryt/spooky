@@ -38,7 +38,7 @@ const Search = Schema.Struct({
   name: Schema.optionalKey(Schema.String),
   species: Schema.optionalKey(Species),
   status: Schema.Literals(['all', 'available', 'adopted']).pipe(Schema.withDecodingDefaultKey(Effect.succeed('all'))),
-  page: Schema.Number.pipe(Schema.withDecodingDefaultKey(Effect.succeed(1)))
+  page: Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed('1')))
 })
 
 const searchIssues = SchemaIssue.makeFormatterStandardSchemaV1()
@@ -70,17 +70,18 @@ export class MonsterCatalog extends Context.Service<MonsterCatalog, {
                 const filteredMonsters = allMonsters.filter((monster) => (
                   monster.name.toLowerCase().includes(name?.toLowerCase() ?? '') &&
                   (species ? monster.species === species : true) &&
-                  status === 'all' ? true : monster.status === status
+                  (status === 'all' ? true : monster.status === status)
                 ))
-
 
                 const pageSize = 8;
                 const total = filteredMonsters.length;
 
                 const pages = Math.ceil(total / pageSize) 
+                const startingIndex = (Number(page) - 1) * pageSize;
+                const finalIndex = startingIndex + pageSize;
 
                 return {
-                    monsters:filteredMonsters,
+                    monsters:filteredMonsters.slice(startingIndex, finalIndex),
                     total,
                     pages,
                 }
