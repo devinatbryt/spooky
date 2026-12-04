@@ -50,7 +50,7 @@ export default function CatalogPage() {
             <TextField.Input
               name="search-input"
               type="search"
-              placeholder="Name, species, status…"
+              placeholder="Name"
               class="w-full rounded-md border border-line bg-surface-1 px-3 py-2 text-sm text-white placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-surface-2"
             />
           </TextField>
