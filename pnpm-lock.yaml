@@ -25,6 +25,9 @@ importers:
       '@solidjs/web':
         specifier: 2.0.3
         version: 2.0.3(solid-js@2.0.3)
+      '@wardic/solid':
+        specifier: 3.0.0-next.3
+        version: 3.0.0-next.3(@solidjs/web@2.0.3(solid-js@2.0.3))(solid-js@2.0.3)
       effect:
         specifier: 4.1.5
         version: 4.1.5
@@ -710,6 +713,11 @@ packages:
       '@solidjs/web': ^2.0.0
       solid-js: ^2.0.0
 
+  '@solid-primitives/refs@1.1.6':
+    resolution: {integrity: sha512-8US/H10CtVmMZwna4bzl1U5DnaytaaCKm0oLVmrL9LDhgR7N08xXTkhSO8jdR6T+b8mIV11kJAGlEr4NQx+chg==}
+    peerDependencies:
+      solid-js: ^1.6.12
+
   '@solid-primitives/refs@3.0.0':
     resolution: {integrity: sha512-vJaZcoF8MQ47rlhlMZhc+Y7u3U+6FyfhUms1JPTkTq0H8ZClIfw4TTEZBGopMg8fG0veL9cESzD9ZBQMHR4bzg==}
     peerDependencies:
@@ -751,6 +759,11 @@ packages:
     peerDependencies:
       '@solidjs/web': ^2.0.0
       solid-js: ^2.0.0
+
+  '@solid-primitives/utils@6.4.3':
+    resolution: {integrity: sha512-pA2KlF4s+tQEFWB403KY7+iRxykvd6GFjzTazgGSV54hi+p+Q52cChe4kU2+z0ietQu67VmHh7xxNmU1NEqUnw==}
+    peerDependencies:
+      solid-js: ^1.6.12
 
   '@solid-primitives/utils@7.0.0':
     resolution: {integrity: sha512-3Vd28A7nroFfubjX0LbYThB1TQnuXzxjXup4DmeL4zg+XxDwwx2FWGkkCx0n7foYuqi22uf7q5GS9BX74sg/vQ==}
@@ -1030,6 +1043,25 @@ packages:
   '@vitest/spy@5.0.5':
     resolution: {integrity: sha512-lwJRExuH417257Q5wv9QYugN9IMJkoxcrKrYxGPQkBzl7wlNpTUxD/5yNX4ESKVUIShKPgkGchYPFMWOOk0wzw==}
 
+  '@wardic/core@1.5.0-next.3':
+    resolution: {integrity: sha512-qkyjY0EbnK2pmYNwffs8ESEps2oqgZzJtj2/s6/biHVLQCA2RJi7z49maG5LZwCtFpEmxwHx4loUg62uklpsag==}
+    peerDependencies:
+      effect: ^4.1.4
+
+  '@wardic/dom@1.5.0-next.3':
+    resolution: {integrity: sha512-459QYoFDGoN3p/teHzkPyBPRqE+TcGT2saRGIxgF3FyL2OwTnczVL6N+AChPHV+qKR33nk47RAxDuUYQNT8PyA==}
+    peerDependencies:
+      effect: ^4.1.4
+
+  '@wardic/solid@3.0.0-next.3':
+    resolution: {integrity: sha512-Hc1SCkwLICYVjjt8DcSv6My301YuvzWd85V1Q9Fp7jyRUo42v7qt1h32uVsIVQjE26gEj7RjcyihTQ9Vfo/isQ==}
+    peerDependencies:
+      '@solidjs/web': ^2.0.0
+      solid-js: ^1.9.13 || ^2.0.0
+    peerDependenciesMeta:
+      '@solidjs/web':
+        optional: true
+
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
     peerDependencies:
@@ -1055,6 +1087,9 @@ packages:
     resolution: {integrity: sha512-Aqr8mA1kIvyJ3UY5YAY7ib8LSo1DmDMbMnVqGPtsKW1LxaFQFwn9Eb3yvq2fUKJsRvaXjnAV7R5osqETapzNiA==}
     engines: {node: '>=6.0.0'}
     hasBin: true
+
+  bezier-easing@3.2.0:
+    resolution: {integrity: sha512-QOKIYCgHd06gsQg0G9k1/JnzzZ+PT99qqUmgRHQ+r5PI/gsjCn0l7LXW6gtXoPhVJviIjP01xg9E7eNime9fVw==}
 
   brace-expansion@5.0.12:
     resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
@@ -1088,6 +1123,10 @@ packages:
 
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+
+  culori@4.0.2:
+    resolution: {integrity: sha512-1+BhOB8ahCn4O0cep0Sh2l9KCOfOdY+BXJnKMHFFzDEouSr/el18QwXEMRlOj9UY5nCeA8UN3a/82rUWRBeyBw==}
+    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -2392,6 +2431,11 @@ snapshots:
       '@solidjs/web': 2.0.3(solid-js@2.0.3)
       solid-js: 2.0.3
 
+  '@solid-primitives/refs@1.1.6(solid-js@2.0.3)':
+    dependencies:
+      '@solid-primitives/utils': 6.4.3(solid-js@2.0.3)
+      solid-js: 2.0.3
+
   '@solid-primitives/refs@3.0.0(@solidjs/web@2.0.3(solid-js@2.0.3))(solid-js@2.0.3)':
     dependencies:
       '@solid-primitives/utils': 7.0.0(@solidjs/web@2.0.3(solid-js@2.0.3))(solid-js@2.0.3)
@@ -2438,6 +2482,10 @@ snapshots:
     dependencies:
       '@solid-primitives/drag-drop': 0.1.0(@solidjs/web@2.0.3(solid-js@2.0.3))(solid-js@2.0.3)
       '@solidjs/web': 2.0.3(solid-js@2.0.3)
+      solid-js: 2.0.3
+
+  '@solid-primitives/utils@6.4.3(solid-js@2.0.3)':
+    dependencies:
       solid-js: 2.0.3
 
   '@solid-primitives/utils@7.0.0(@solidjs/web@2.0.3(solid-js@2.0.3))(solid-js@2.0.3)':
@@ -2701,6 +2749,29 @@ snapshots:
 
   '@vitest/spy@5.0.5': {}
 
+  '@wardic/core@1.5.0-next.3(effect@4.1.5)':
+    dependencies:
+      bezier-easing: 3.2.0
+      effect: 4.1.5
+
+  '@wardic/dom@1.5.0-next.3(effect@4.1.5)':
+    dependencies:
+      '@wardic/core': 1.5.0-next.3(effect@4.1.5)
+      csstype: 3.2.3
+      culori: 4.0.2
+      effect: 4.1.5
+
+  '@wardic/solid@3.0.0-next.3(@solidjs/web@2.0.3(solid-js@2.0.3))(solid-js@2.0.3)':
+    dependencies:
+      '@solid-primitives/refs': 1.1.6(solid-js@2.0.3)
+      '@wardic/core': 1.5.0-next.3(effect@4.1.5)
+      '@wardic/dom': 1.5.0-next.3(effect@4.1.5)
+      csstype: 3.2.3
+      effect: 4.1.5
+      solid-js: 2.0.3
+    optionalDependencies:
+      '@solidjs/web': 2.0.3(solid-js@2.0.3)
+
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
       acorn: 8.19.0
@@ -2719,6 +2790,8 @@ snapshots:
   balanced-match@4.0.4: {}
 
   baseline-browser-mapping@2.11.34: {}
+
+  bezier-easing@3.2.0: {}
 
   brace-expansion@5.0.12:
     dependencies:
@@ -2757,6 +2830,8 @@ snapshots:
       which: 2.0.2
 
   csstype@3.2.3: {}
+
+  culori@4.0.2: {}
 
   debug@4.4.3:
     dependencies:
